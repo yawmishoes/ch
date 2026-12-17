@@ -1,6 +1,6 @@
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
-import { BRAND_LOGO_URL } from '../config/mediaConfig';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   cartCount: number;
@@ -14,23 +14,12 @@ export function Header({ cartCount, onOpenCart, onFilterBestSellers }: HeaderPro
   return (
     <header className="sticky top-0 z-40 border-b border-white/60 bg-[#E5E7EB]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
-        {/* Zone 1: Brand Logo & Wordmark */}
+        {/* Zone 1: Embedded Brand Logo & Wordmark */}
         <a
           href="#top"
-          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D9381E]"
+          className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D9381E]"
         >
-          <span className="inline-flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#111113]/20 bg-[#09090B] shadow-xs sm:h-11 sm:w-11">
-            <img
-              src={BRAND_LOGO_URL}
-              alt="شعار Yawmi Shoes - يومي شوز"
-              className="h-full w-full object-cover"
-              loading="eager"
-              decoding="async"
-            />
-          </span>
-          <span className="font-latin text-lg font-extrabold tracking-tight text-[#111113] sm:text-xl">
-            Yawmi Shoes
-          </span>
+          <BrandLogo />
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}

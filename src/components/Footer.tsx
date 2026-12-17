@@ -1,5 +1,6 @@
 import { Check, Copy, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useState } from 'react';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   categories: string[];
@@ -29,9 +30,7 @@ export function Footer({ categories, onSelectCategory }: FooterProps) {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div>
-            <span className="font-latin text-xl font-extrabold tracking-tight text-white">
-              Yawmi Shoes
-            </span>
+            <BrandLogo tone="light" />
             <p className="mt-3 text-xs leading-relaxed text-[#A1A1AA]">
               يومي شوز — متجر جزائري متخصص في الأحذية العصرية واليومية بخامات مريحة وأسعار
               واضحة، مع خدمة توصيل موثوقة لجميع الولايات الـ 58 والدفع عند الاستلام.
