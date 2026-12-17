@@ -1,0 +1,6 @@
+{
+  "name": "Yawmi Shoes | يومي شوز",
+  "description": "متجر يومي شوز للأحذية العصرية في الجزائر — تشكيلة مختارة بجودة عالية، توصيل سريع لجميع الولايات، والدفع عند الاستلام.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
