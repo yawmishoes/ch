@@ -129,9 +129,9 @@ export function HeroSection({ onExploreNew }: HeroSectionProps) {
           <div className="flex items-start gap-3">
             <Truck className="mt-0.5 h-5 w-5 shrink-0 text-white" aria-hidden="true" />
             <div>
-              <h2 className="text-sm font-bold text-white">شحن سريع لجميع الولايات</h2>
+              <h2 className="text-sm font-bold text-white">شحن سريع ومكتب مجاني</h2>
               <p className="mt-1 text-xs leading-relaxed text-white/80">
-                توصيل إلى باب المنزل أو مكتب الاستلام خلال 24 إلى 72 ساعة.
+                توصيل للمكتب مجاناً (0 DA) وللمنزل بـ 500 DA في جميع الولايات الـ 58.
               </p>
             </div>
           </div>

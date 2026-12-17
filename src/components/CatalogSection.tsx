@@ -11,8 +11,8 @@ interface CatalogSectionProps {
   onFiltersChange: (next: CatalogFilters) => void;
   onResetFilters: () => void;
   onSelectProduct: (product: Product) => void;
-  onQuickAdd: (product: Product, size: number) => void;
-  onQuickOrder: (product: Product, size: number) => void;
+  onQuickAdd: (product: Product, size: number, color: string) => void;
+  onQuickOrder: (product: Product, size: number, color: string) => void;
   onRefreshProducts: () => void;
 }
 
@@ -61,7 +61,7 @@ export function CatalogSection({
     filters.inStockOnly ||
     filters.sort !== 'default';
 
-  const priceCeiling = Math.max(facets.maxPrice, 12000);
+  const priceCeiling = Math.max(facets.maxPrice, 5000);
 
   return (
     <section id="catalog" className="py-12 sm:py-16">
@@ -80,7 +80,9 @@ export function CatalogSection({
               data-testid="results-count"
               className="text-sm font-semibold tabular-nums text-[#3F3F46]"
             >
-              عرض {filteredProducts.length} من أصل {products.length} أحذية
+              {filteredProducts.length === 1 && products.length === 1
+                ? 'موديل واحد متوفر حالياً'
+                : `عرض ${filteredProducts.length} من أصل ${products.length} موديلات`}
             </span>
 
             <button
@@ -300,9 +302,9 @@ export function CatalogSection({
                 <input
                   id="filter-price"
                   type="range"
-                  min={5000}
+                  min={1000}
                   max={priceCeiling}
-                  step={500}
+                  step={100}
                   value={filters.maxPrice ?? priceCeiling}
                   onChange={(e) => {
                     const val = Number(e.target.value);
@@ -314,7 +316,7 @@ export function CatalogSection({
                   className="mt-3 w-full accent-[#D9381E]"
                 />
                 <div className="mt-1 flex justify-between font-latin text-[11px] tabular-nums text-[#71717A]">
-                  <span dir="ltr">5,000 DA</span>
+                  <span dir="ltr">1,000 DA</span>
                   <span dir="ltr">{formatDinarCompact(priceCeiling)}</span>
                 </div>
               </div>
@@ -364,7 +366,13 @@ export function CatalogSection({
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`mt-8 grid gap-6 ${
+              filteredProducts.length === 1
+                ? 'mx-auto max-w-md grid-cols-1'
+                : 'sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}

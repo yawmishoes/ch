@@ -1,4 +1,4 @@
-import angleDetailImg from '../assets/images/shoe_angle_detail_1797530018454.jpg';
+import axAlmaniEchanceImg from '../assets/images/ax_almani_echance.jpeg';
 import { ShoeImage } from './ShoeImage';
 
 export function BrandStorySection() {
@@ -8,8 +8,8 @@ export function BrandStorySection() {
         <div className="glass-surface grid items-stretch gap-8 rounded-2xl p-6 sm:p-8 lg:grid-cols-12 lg:gap-12">
           <div className="overflow-hidden rounded-xl bg-[#F2F2F4] lg:col-span-5">
             <ShoeImage
-              src={angleDetailImg}
-              alt="تفاصيل الخياطة والنعل المبطن في أحذية Yawmi Shoes"
+              src={axAlmaniEchanceImg}
+              alt="تفاصيل حذاء AX / ALMANI ECHANCE بالألوان المتوفرة في Yawmi Shoes"
               className="h-full min-h-[260px] w-full object-cover"
             />
           </div>
@@ -41,16 +41,24 @@ export function BrandStorySection() {
                 </p>
                 <h3 className="text-sm font-bold text-[#111113]">تأكيد سريع بالهاتف</h3>
                 <p className="text-[13px] leading-relaxed text-[#52525B]">
-                  نتحقق معك من المقاس والعنوان قبل شحن الطلب لتفادي أي خطأ.
+                  نتحقق معك من المقاس واللون والعنوان قبل شحن الطلب لتفادي أي خطأ.
                 </p>
               </div>
               <div className="space-y-2 rounded-xl border border-white/60 bg-white/45 p-4">
                 <p dir="ltr" className="inline-block font-latin text-xs font-bold text-[#D9381E]">
                   02
                 </p>
-                <h3 className="text-sm font-bold text-[#111113]">منزل أو Stop Desk</h3>
+                <h3 className="text-sm font-bold text-[#111113]">مكتب مجاني أو منزل 500 دج</h3>
                 <p className="text-[13px] leading-relaxed text-[#52525B]">
-                  اختر التوصيل المباشر لعنوانك أو الاستلام من أقرب مكتب بأسعار واضحة.
+                  الاستلام من المكتب (Stop Desk) مجاني{' '}
+                  <span dir="ltr" className="inline-block font-latin font-bold text-[#111113]">
+                    0 DA
+                  </span>
+                  ، والتوصيل للمنزل بسعر ثابت{' '}
+                  <span dir="ltr" className="inline-block font-latin font-bold text-[#111113]">
+                    500 DA
+                  </span>{' '}
+                  لجميع الولايات.
                 </p>
               </div>
               <div className="space-y-2 rounded-xl border border-white/60 bg-white/45 p-4">

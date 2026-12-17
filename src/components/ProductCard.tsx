@@ -7,8 +7,8 @@ import { ShoeImage } from './ShoeImage';
 interface ProductCardProps {
   product: Product;
   onSelect: (product: Product) => void;
-  onQuickAdd: (product: Product, size: number) => void;
-  onQuickOrder: (product: Product, size: number) => void;
+  onQuickAdd: (product: Product, size: number, color: string) => void;
+  onQuickOrder: (product: Product, size: number, color: string) => void;
 }
 
 interface TiltState {
@@ -32,7 +32,13 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
     () => product.sizes.filter((size) => size >= 36 && size <= 44),
     [product.sizes],
   );
+  const availableColors = useMemo(
+    () => (product.colors.length > 0 ? product.colors : ['أبيض بأسود']),
+    [product.colors],
+  );
+
   const [selectedSize, setSelectedSize] = useState<number | null>(validSizes[0] ?? null);
+  const [selectedColor, setSelectedColor] = useState<string>(availableColors[0]);
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState<TiltState>(REST_TILT);
   const [allow3DTilt, setAllow3DTilt] = useState(false);
@@ -41,6 +47,10 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
   useEffect(() => {
     setSelectedSize((prev) => (prev && validSizes.includes(prev) ? prev : validSizes[0] ?? null));
   }, [validSizes]);
+
+  useEffect(() => {
+    setSelectedColor((prev) => (availableColors.includes(prev) ? prev : availableColors[0]));
+  }, [availableColors]);
 
   useEffect(() => {
     const updateTiltSupport = () => {
@@ -59,6 +69,7 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
   const discountPercent = getDiscountPercent(product.price, product.oldPrice);
   const outOfStock = validSizes.length === 0;
   const activeSize = selectedSize ?? validSizes[0] ?? null;
+  const activeColor = selectedColor || availableColors[0];
 
   const statusTag = outOfStock
     ? 'نفد المقاس'
@@ -106,7 +117,6 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
       style={cardTransform ? { transform: cardTransform } : undefined}
       className="glass-surface group relative flex flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 ease-out will-change-transform lg:hover:shadow-[0_22px_42px_-18px_rgba(17,17,19,0.25),inset_0_1px_0_rgba(255,255,255,0.95)]"
     >
-      {/* انعكاس زجاجي خفيف على الشاشات الكبيرة */}
       {allow3DTilt && (
         <div
           aria-hidden="true"
@@ -118,8 +128,8 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
         />
       )}
 
-      {/* مساحة الصورة نظيفة تماماً بدون أي أزرار تغطي الحذاء */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/55 bg-[#E8EAEE]/70">
+      {/* مساحة الصورة نظيفة تماماً دون أي أزرار تغطي الحذاء */}
+      <div className="relative aspect-square w-full overflow-hidden border-b border-white/55 bg-[#E8EAEE]/70 sm:aspect-[5/4]">
         <button
           type="button"
           onClick={() => onSelect(product)}
@@ -129,7 +139,7 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
           <ShoeImage
             src={displaySrc}
             alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out lg:group-hover:scale-[1.035]"
+            className="h-full w-full object-cover object-center transition-transform duration-300 ease-out lg:group-hover:scale-[1.035]"
           />
         </button>
 
@@ -148,8 +158,8 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
         )}
       </div>
 
-      {/* قسم المعلومات واختيار المقاس وأزرار الطلب أسفل البطاقة */}
-      <div className="relative z-10 flex flex-1 flex-col justify-between p-4">
+      {/* قسم المعلومات والألوان والمقاسات وأزرار الطلب أسفل البطاقة */}
+      <div className="relative z-10 flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           <div className="flex items-center gap-2 text-xs text-[#3F3F46]">
             <span>{product.category}</span>
@@ -161,7 +171,7 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
             )}
           </div>
 
-          <h3 className="mt-1.5 text-base font-bold leading-snug text-[#111113]">
+          <h3 className="mt-1.5 text-lg font-bold leading-snug text-[#111113]">
             <button
               type="button"
               onClick={() => onSelect(product)}
@@ -170,6 +180,38 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
               {product.name}
             </button>
           </h3>
+
+          {/* اختيار اللون مباشرة من البطاقة */}
+          <div className="mt-3">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#52525B]">
+              <span>اختر اللون:</span>
+              <span className="font-bold text-[#111113]">{activeColor}</span>
+            </div>
+            <div
+              className="mt-1.5 flex flex-wrap gap-1.5"
+              role="group"
+              aria-label={`ألوان ${product.name}`}
+            >
+              {availableColors.map((color) => {
+                const isSelected = activeColor === color;
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => setSelectedColor(color)}
+                    aria-pressed={isSelected}
+                    className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      isSelected
+                        ? 'border-[#111113] bg-[#111113] text-white'
+                        : 'border-[#111113]/15 bg-white/80 text-[#111113] hover:border-[#111113] hover:bg-white'
+                    }`}
+                  >
+                    {color}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* اختيار مباشر وواضح للمقاس على البطاقة (36–44) */}
           <div className="mt-3">
@@ -217,21 +259,26 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
         </div>
 
         <div className="mt-4 border-t border-[#111113]/10 pt-3">
-          <div className="flex items-baseline gap-2.5">
-            <span
-              dir="ltr"
-              className="inline-block font-latin text-base font-bold tabular-nums text-[#111113]"
-            >
-              {formatDinarCompact(product.price)}
-            </span>
-            {product.oldPrice && (
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-2.5">
               <span
                 dir="ltr"
-                className="inline-block font-latin text-xs text-[#52525B] line-through tabular-nums"
+                className="inline-block font-latin text-lg font-extrabold tabular-nums text-[#111113]"
               >
-                {formatDinarCompact(product.oldPrice)}
+                {formatDinarCompact(product.price)}
               </span>
-            )}
+              {product.oldPrice && (
+                <span
+                  dir="ltr"
+                  className="inline-block font-latin text-xs text-[#52525B] line-through tabular-nums"
+                >
+                  {formatDinarCompact(product.oldPrice)}
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] font-semibold text-emerald-700">
+              مكتب Stop Desk مجاني
+            </span>
           </div>
 
           {/* أزرار واضحة وثابتة أسفل البطاقة دون تداخل مع الصورة */}
@@ -240,7 +287,7 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
               <button
                 type="button"
                 disabled={outOfStock || !activeSize}
-                onClick={() => activeSize && onQuickOrder(product, activeSize)}
+                onClick={() => activeSize && onQuickOrder(product, activeSize, activeColor)}
                 aria-label={`طلب سريع ${product.name}`}
                 className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#D9381E] px-2.5 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#B82D16] disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -251,7 +298,7 @@ export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: Pro
               <button
                 type="button"
                 disabled={outOfStock || !activeSize}
-                onClick={() => activeSize && onQuickAdd(product, activeSize)}
+                onClick={() => activeSize && onQuickAdd(product, activeSize, activeColor)}
                 aria-label={`إضافة إلى السلة ${product.name}`}
                 className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#111113] px-2.5 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-50"
               >

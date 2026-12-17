@@ -11,7 +11,7 @@ import { fetchProductsFromGoogleSheets } from './services/googleSheetsOrder';
 import type { CartItem, CatalogFilters, Product } from './types/store';
 import { extractCatalogFacets } from './utils/catalog';
 
-const CART_STORAGE_KEY = 'yawmi_shoes_cart_v1';
+const CART_STORAGE_KEY = 'yawmi_shoes_cart_v2';
 
 const DEFAULT_FILTERS: CatalogFilters = {
   search: '',
@@ -117,17 +117,15 @@ export default function App() {
   );
 
   const handleQuickAdd = useCallback(
-    (product: Product, size: number) => {
-      const defaultColor = product.colors[0] || 'أسود';
-      handleAddToCart(product, size, defaultColor, 1, false);
+    (product: Product, size: number, color: string) => {
+      handleAddToCart(product, size, color || product.colors[0] || 'أبيض بأسود', 1, false);
     },
     [handleAddToCart],
   );
 
   const handleQuickOrder = useCallback(
-    (product: Product, size: number) => {
-      const defaultColor = product.colors[0] || 'أسود';
-      handleAddToCart(product, size, defaultColor, 1, true);
+    (product: Product, size: number, color: string) => {
+      handleAddToCart(product, size, color || product.colors[0] || 'أبيض بأسود', 1, true);
     },
     [handleAddToCart],
   );

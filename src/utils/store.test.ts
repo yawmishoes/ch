@@ -152,3 +152,17 @@ test('Algerian phone validation and sheet leading-zero preservation', () => {
   assert.ok(errors.wilayaCode);
   assert.ok(errors.commune);
 });
+
+import { ALGERIA_WILAYAS, getDeliveryFee } from '../data/wilayas';
+
+test('Delivery fees are strictly 0 DA for Stop Desk and 500 DA for Home across all 58 wilayas', () => {
+  assert.equal(ALGERIA_WILAYAS.length, 58);
+  for (const w of ALGERIA_WILAYAS) {
+    assert.equal(getDeliveryFee(w.code, 'stopdesk'), 0);
+    assert.equal(getDeliveryFee(w.code, 'home'), 500);
+  }
+  assert.equal(2900 * 1 + getDeliveryFee('16', 'stopdesk'), 2900);
+  assert.equal(2900 * 1 + getDeliveryFee('31', 'home'), 3400);
+  assert.equal(2900 * 2 + getDeliveryFee('01', 'stopdesk'), 5800);
+  assert.equal(2900 * 2 + getDeliveryFee('58', 'home'), 6300);
+});

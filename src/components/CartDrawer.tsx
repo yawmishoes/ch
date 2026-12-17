@@ -198,9 +198,15 @@ export function CartDrawer({
                   </div>
                   <div className="mt-1 flex justify-between">
                     <span>التوصيل</span>
-                    <span dir="ltr" className="inline-block font-latin font-bold tabular-nums text-[#111113]">
-                      {formatDinarCompact(receipt.deliveryFee)}
-                    </span>
+                    {receipt.deliveryFee === 0 ? (
+                      <span className="font-bold text-emerald-700">
+                        مجاني (<span dir="ltr" className="inline-block font-latin tabular-nums">0 DA</span>)
+                      </span>
+                    ) : (
+                      <span dir="ltr" className="inline-block font-latin font-bold tabular-nums text-[#111113]">
+                        {formatDinarCompact(receipt.deliveryFee)}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -418,7 +424,7 @@ export function CartDrawer({
                           : 'border-[#111113]/15 bg-white text-[#111113]'
                       }`}
                     >
-                      Stop Desk (
+                      مكتب Stop Desk (مجاني ·{' '}
                       <span dir="ltr" className="inline-block font-latin tabular-nums">
                         {formatDinarCompact(getDeliveryFee(form.wilayaCode, 'stopdesk'))}
                       </span>
@@ -456,10 +462,19 @@ export function CartDrawer({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>رسوم التوصيل ({selectedWilaya?.nameAr})</span>
-                <span dir="ltr" className="inline-block font-latin font-bold tabular-nums text-[#111113]">
-                  {formatDinarCompact(deliveryFee)}
+                <span>
+                  رسوم التوصيل ({selectedWilaya?.nameAr} —{' '}
+                  {form.deliveryType === 'stopdesk' ? 'مكتب Stop Desk' : 'للمنزل'})
                 </span>
+                {deliveryFee === 0 ? (
+                  <span className="font-bold text-emerald-700">
+                    مجاني (<span dir="ltr" className="inline-block font-latin tabular-nums">0 DA</span>)
+                  </span>
+                ) : (
+                  <span dir="ltr" className="inline-block font-latin font-bold tabular-nums text-[#111113]">
+                    {formatDinarCompact(deliveryFee)}
+                  </span>
+                )}
               </div>
               <div className="flex justify-between border-t border-[#111113]/10 pt-2 text-sm font-extrabold text-[#111113]">
                 <span>المجموع الإجمالي</span>
