@@ -76,7 +76,13 @@ export default function App() {
   );
 
   const handleAddToCart = useCallback(
-    (product: Product, size: number, color: string, quantity: number) => {
+    (
+      product: Product,
+      size: number,
+      color: string,
+      quantity: number,
+      openDrawer = false,
+    ) => {
       const key = `${product.id}__${size}__${color}`;
       setCart((prev) => {
         const existing = prev.find((item) => item.key === key);
@@ -102,18 +108,26 @@ export default function App() {
         ];
       });
       setSelectedProduct(null);
-      setCartOpen(true);
-      setToastMessage(`تمت إضافة ${product.name} (${size}) إلى السلة`);
+      if (openDrawer) {
+        setCartOpen(true);
+      }
+      setToastMessage(`تمت إضافة ${product.name} (مقاس ${size}) إلى السلة`);
     },
     [],
   );
 
   const handleQuickAdd = useCallback(
-    (product: Product) => {
-      const defaultSize = product.sizes[0];
-      if (!defaultSize) return;
+    (product: Product, size: number) => {
       const defaultColor = product.colors[0] || 'أسود';
-      handleAddToCart(product, defaultSize, defaultColor, 1);
+      handleAddToCart(product, size, defaultColor, 1, false);
+    },
+    [handleAddToCart],
+  );
+
+  const handleQuickOrder = useCallback(
+    (product: Product, size: number) => {
+      const defaultColor = product.colors[0] || 'أسود';
+      handleAddToCart(product, size, defaultColor, 1, true);
     },
     [handleAddToCart],
   );
@@ -163,6 +177,7 @@ export default function App() {
           onResetFilters={() => setFilters(DEFAULT_FILTERS)}
           onSelectProduct={setSelectedProduct}
           onQuickAdd={handleQuickAdd}
+          onQuickOrder={handleQuickOrder}
           onRefreshProducts={() => {
             void loadProducts();
           }}
@@ -179,7 +194,12 @@ export default function App() {
       <ProductDetailModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
-        onAddToCart={handleAddToCart}
+        onAddToCart={(product, size, color, quantity) =>
+          handleAddToCart(product, size, color, quantity, false)
+        }
+        onOrderNow={(product, size, color, quantity) =>
+          handleAddToCart(product, size, color, quantity, true)
+        }
       />
 
       <CartDrawer
@@ -195,9 +215,19 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 z-40 rounded-lg bg-[#111113] px-4 py-2.5 text-xs font-bold text-white shadow-lg"
+          className="fixed bottom-4 left-4 z-40 flex items-center gap-3 rounded-xl bg-[#111113] px-4 py-2.5 text-xs font-bold text-white shadow-xl"
         >
-          {toastMessage}
+          <span>{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setToastMessage(null);
+              setCartOpen(true);
+            }}
+            className="rounded-md bg-[#D9381E] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#B82D16]"
+          >
+            عرض السلة
+          </button>
         </div>
       )}
     </div>

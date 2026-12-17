@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ALGERIA_WILAYAS, getDeliveryFee } from '../data/wilayas';
 import { submitOrderToGoogleSheets } from '../services/googleSheetsOrder';
 import type { CartItem, OrderFormValues, OrderReceipt } from '../types/store';
-import { formatDinarCompact } from '../utils/catalog';
+import { formatDinarCompact, formatOrderDate } from '../utils/catalog';
 import {
   generateOrderId,
   normalizeAlgerianPhone,
@@ -146,7 +146,15 @@ export function CartDrawer({
                     <h3 className="text-base font-extrabold">تم استلام طلبك بنجاح</h3>
                     <p className="mt-0.5 text-xs text-[#52525B]">
                       رقم الطلب:{' '}
-                      <span className="font-latin font-bold text-[#111113]">{receipt.orderId}</span>
+                      <span dir="ltr" className="inline-block font-latin font-bold text-[#111113]">
+                        {receipt.orderId}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#52525B]">
+                      التاريخ:{' '}
+                      <span dir="ltr" className="inline-block font-latin tabular-nums text-[#111113]">
+                        {formatOrderDate(receipt.createdAt)}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -166,9 +174,10 @@ export function CartDrawer({
                 {receipt.items.map((item) => (
                   <div key={item.key} className="flex items-center justify-between gap-2 text-xs">
                     <span className="text-[#52525B]">
-                      {item.name} ({item.size} · {item.color}) × {item.quantity}
+                      {item.name} (<span dir="ltr" className="inline-block font-latin tabular-nums">{item.size}</span> · {item.color}) ×{' '}
+                      <span dir="ltr" className="inline-block font-latin tabular-nums">{item.quantity}</span>
                     </span>
-                    <span className="font-latin font-bold tabular-nums text-[#111113]">
+                    <span dir="ltr" className="inline-block font-latin font-bold tabular-nums text-[#111113]">
                       {formatDinarCompact(item.price * item.quantity)}
                     </span>
                   </div>
@@ -189,7 +198,7 @@ export function CartDrawer({
                   </div>
                   <div className="mt-1 flex justify-between">
                     <span>التوصيل</span>
-                    <span className="font-latin font-bold tabular-nums text-[#111113]">
+                    <span dir="ltr" className="inline-block font-latin font-bold tabular-nums text-[#111113]">
                       {formatDinarCompact(receipt.deliveryFee)}
                     </span>
                   </div>
@@ -394,7 +403,11 @@ export function CartDrawer({
                           : 'border-[#111113]/15 bg-white text-[#111113]'
                       }`}
                     >
-                      توصيل للمنزل ({formatDinarCompact(getDeliveryFee(form.wilayaCode, 'home'))})
+                      توصيل للمنزل (
+                      <span dir="ltr" className="inline-block font-latin tabular-nums">
+                        {formatDinarCompact(getDeliveryFee(form.wilayaCode, 'home'))}
+                      </span>
+                      )
                     </button>
                     <button
                       type="button"
@@ -405,7 +418,11 @@ export function CartDrawer({
                           : 'border-[#111113]/15 bg-white text-[#111113]'
                       }`}
                     >
-                      Stop Desk ({formatDinarCompact(getDeliveryFee(form.wilayaCode, 'stopdesk'))})
+                      Stop Desk (
+                      <span dir="ltr" className="inline-block font-latin tabular-nums">
+                        {formatDinarCompact(getDeliveryFee(form.wilayaCode, 'stopdesk'))}
+                      </span>
+                      )
                     </button>
                   </div>
                 </div>

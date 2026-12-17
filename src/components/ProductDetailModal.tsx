@@ -1,5 +1,5 @@
-import { Check, Minus, Plus, Ruler, ShoppingBag, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, Minus, Plus, Ruler, ShoppingBag, X, Zap } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Product } from '../types/store';
 import { formatDinarCompact, getDiscountPercent } from '../utils/catalog';
 import { ShoeImage } from './ShoeImage';
@@ -8,9 +8,15 @@ interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
   onAddToCart: (product: Product, size: number, color: string, quantity: number) => void;
+  onOrderNow: (product: Product, size: number, color: string, quantity: number) => void;
 }
 
-export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDetailModalProps) {
+export function ProductDetailModal({
+  product,
+  onClose,
+  onAddToCart,
+  onOrderNow,
+}: ProductDetailModalProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [selectedColor, setSelectedColor] = useState('');
@@ -18,15 +24,20 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [sizeError, setSizeError] = useState('');
 
+  const availableSizes = useMemo(
+    () => (product ? product.sizes.filter((s) => s >= 36 && s <= 44) : []),
+    [product],
+  );
+
   useEffect(() => {
     if (!product) return;
     setActiveImage(0);
-    setSelectedSize(product.sizes[0] ?? null);
+    setSelectedSize(availableSizes[0] ?? null);
     setSelectedColor(product.colors[0] ?? 'أسود');
     setQuantity(1);
     setShowSizeGuide(false);
     setSizeError('');
-  }, [product]);
+  }, [product, availableSizes]);
 
   useEffect(() => {
     if (!product) return;
@@ -41,15 +52,20 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
 
   const gallery = product.images.length > 0 ? product.images : [product.image];
   const discount = getDiscountPercent(product.price, product.oldPrice);
-  const outOfStock = product.sizes.length === 0;
+  const outOfStock = availableSizes.length === 0;
 
-  const handleConfirmAdd = () => {
+  const handleConfirm = (openCheckout: boolean) => {
     if (!selectedSize) {
       setSizeError('يرجى اختيار المقاس أولاً');
       return;
     }
     setSizeError('');
-    onAddToCart(product, selectedSize, selectedColor || product.colors[0] || 'أسود', quantity);
+    const color = selectedColor || product.colors[0] || 'أسود';
+    if (openCheckout) {
+      onOrderNow(product, selectedSize, color, quantity);
+    } else {
+      onAddToCart(product, selectedSize, color, quantity);
+    }
   };
 
   return (
@@ -200,10 +216,19 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
 
                 {showSizeGuide && (
                   <div className="mt-2 rounded-lg border border-[#111113]/10 bg-[#FAFAFA] p-3 text-xs leading-relaxed text-[#52525B]">
-                    <p className="font-bold text-[#111113]">مرجع المقاسات التقريبي (من 36 إلى 44):</p>
+                    <p className="font-bold text-[#111113]">
+                      مرجع المقاسات التقريبي (<span dir="ltr" className="inline-block font-latin">36 - 44</span>):
+                    </p>
                     <p className="mt-1 tabular-nums">
-                      36 (22.8 سم) · 37 (23.5 سم) · 38 (24.0 سم) · 39 (24.5 سم) · 40 (25.2 سم) ·
-                      41 (26.0 سم) · 42 (26.7 سم) · 43 (27.5 سم) · 44 (28.2 سم)
+                      36 (<span dir="ltr" className="inline-block font-latin">22.8 cm</span>) ·{' '}
+                      37 (<span dir="ltr" className="inline-block font-latin">23.5 cm</span>) ·{' '}
+                      38 (<span dir="ltr" className="inline-block font-latin">24.0 cm</span>) ·{' '}
+                      39 (<span dir="ltr" className="inline-block font-latin">24.5 cm</span>) ·{' '}
+                      40 (<span dir="ltr" className="inline-block font-latin">25.2 cm</span>) ·{' '}
+                      41 (<span dir="ltr" className="inline-block font-latin">26.0 cm</span>) ·{' '}
+                      42 (<span dir="ltr" className="inline-block font-latin">26.7 cm</span>) ·{' '}
+                      43 (<span dir="ltr" className="inline-block font-latin">27.5 cm</span>) ·{' '}
+                      44 (<span dir="ltr" className="inline-block font-latin">28.2 cm</span>)
                     </p>
                   </div>
                 )}
@@ -214,7 +239,7 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
                   </p>
                 ) : (
                   <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-5">
-                    {product.sizes.map((size) => {
+                    {availableSizes.map((size) => {
                       const active = selectedSize === size;
                       return (
                         <button
@@ -230,7 +255,7 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
                               : 'border-[#111113]/15 bg-white text-[#111113] hover:border-[#111113]'
                           }`}
                         >
-                          {size}
+                          <span dir="ltr">{size}</span>
                         </button>
                       );
                     })}
@@ -241,10 +266,10 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
               </div>
             </div>
 
-            {/* Quantity + Primary CTA */}
-            <div className="mt-6 border-t border-[#111113]/10 pt-5">
+            {/* Quantity + Order Now / Add to Cart CTAs */}
+            <div className="mt-6 space-y-2.5 border-t border-[#111113]/10 pt-5">
               <div className="flex items-center gap-3">
-                <div className="inline-flex h-12 items-center rounded-lg border border-[#111113]/15 bg-[#FAFAFA]">
+                <div className="inline-flex h-12 shrink-0 items-center rounded-lg border border-[#111113]/15 bg-[#FAFAFA]">
                   <button
                     type="button"
                     aria-label="إنقاص الكمية"
@@ -253,7 +278,7 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="w-8 text-center font-latin text-sm font-bold tabular-nums">
+                  <span dir="ltr" className="w-8 text-center font-latin text-sm font-bold tabular-nums">
                     {quantity}
                   </span>
                   <button
@@ -269,13 +294,23 @@ export function ProductDetailModal({ product, onClose, onAddToCart }: ProductDet
                 <button
                   type="button"
                   disabled={outOfStock}
-                  onClick={handleConfirmAdd}
-                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#D9381E] px-5 text-sm font-bold text-white transition-colors hover:bg-[#B82D16] disabled:cursor-not-allowed disabled:bg-[#A1A1AA]"
+                  onClick={() => handleConfirm(true)}
+                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#D9381E] px-4 text-sm font-bold text-white whitespace-nowrap transition-colors hover:bg-[#B82D16] disabled:cursor-not-allowed disabled:bg-[#A1A1AA]"
                 >
-                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                  <span>أضف إلى السلة</span>
+                  <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>إتمام الطلب الآن</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                disabled={outOfStock}
+                onClick={() => handleConfirm(false)}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111113] px-5 text-sm font-bold text-white whitespace-nowrap transition-colors hover:bg-[#27272A] disabled:cursor-not-allowed disabled:bg-[#A1A1AA]"
+              >
+                <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>أضف إلى السلة</span>
+              </button>
             </div>
           </div>
         </div>

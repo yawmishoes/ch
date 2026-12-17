@@ -1,5 +1,5 @@
-import { Eye, ShoppingBag } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Eye, ShoppingBag, Zap } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Product } from '../types/store';
 import { formatDinarCompact, getDiscountPercent } from '../utils/catalog';
 import { ShoeImage } from './ShoeImage';
@@ -7,7 +7,8 @@ import { ShoeImage } from './ShoeImage';
 interface ProductCardProps {
   product: Product;
   onSelect: (product: Product) => void;
-  onQuickAdd: (product: Product) => void;
+  onQuickAdd: (product: Product, size: number) => void;
+  onQuickOrder: (product: Product, size: number) => void;
 }
 
 interface TiltState {
@@ -26,22 +27,38 @@ const REST_TILT: TiltState = {
   active: false,
 };
 
-export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps) {
+export function ProductCard({ product, onSelect, onQuickAdd, onQuickOrder }: ProductCardProps) {
+  const validSizes = useMemo(
+    () => product.sizes.filter((size) => size >= 36 && size <= 44),
+    [product.sizes],
+  );
+  const [selectedSize, setSelectedSize] = useState<number | null>(validSizes[0] ?? null);
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState<TiltState>(REST_TILT);
   const [allow3DTilt, setAllow3DTilt] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
-    setAllow3DTilt(!reducedMotion && finePointer);
+    setSelectedSize((prev) => (prev && validSizes.includes(prev) ? prev : validSizes[0] ?? null));
+  }, [validSizes]);
+
+  useEffect(() => {
+    const updateTiltSupport = () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(pointer: fine)').matches;
+      const largeScreen = window.innerWidth >= 1024;
+      setAllow3DTilt(!reducedMotion && finePointer && largeScreen);
+    };
+    updateTiltSupport();
+    window.addEventListener('resize', updateTiltSupport);
+    return () => window.removeEventListener('resize', updateTiltSupport);
   }, []);
 
   const hasSecondaryAngle = product.images.length > 1 && product.images[1] !== product.image;
   const displaySrc = hovered && hasSecondaryAngle ? product.images[1] : product.image;
   const discountPercent = getDiscountPercent(product.price, product.oldPrice);
-  const outOfStock = product.sizes.length === 0;
+  const outOfStock = validSizes.length === 0;
+  const activeSize = selectedSize ?? validSizes[0] ?? null;
 
   const statusTag = outOfStock
     ? 'نفد المقاس'
@@ -57,8 +74,8 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    const rotateY = (px - 0.5) * 9;
-    const rotateX = (0.5 - py) * 9;
+    const rotateY = (px - 0.5) * 5.2;
+    const rotateX = (0.5 - py) * 5.2;
 
     setTilt({
       rotateX,
@@ -76,8 +93,8 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
 
   const cardTransform =
     allow3DTilt && tilt.active
-      ? `perspective(960px) rotateX(${tilt.rotateX.toFixed(2)}deg) rotateY(${tilt.rotateY.toFixed(2)}deg) translate3d(0, -4px, 0)`
-      : 'perspective(960px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+      ? `perspective(1050px) rotateX(${tilt.rotateX.toFixed(2)}deg) rotateY(${tilt.rotateY.toFixed(2)}deg) translate3d(0, -3px, 0)`
+      : undefined;
 
   return (
     <article
@@ -86,23 +103,23 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
       onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ transform: cardTransform }}
-      className="glass-surface group relative flex flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 ease-out will-change-transform hover:shadow-[0_24px_48px_-18px_rgba(17,17,19,0.28),inset_0_1px_0_rgba(255,255,255,0.95)]"
+      style={cardTransform ? { transform: cardTransform } : undefined}
+      className="glass-surface group relative flex flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 ease-out will-change-transform lg:hover:shadow-[0_22px_42px_-18px_rgba(17,17,19,0.25),inset_0_1px_0_rgba(255,255,255,0.95)]"
     >
-      {/* انعكاس زجاجي ديناميكي خفيف */}
+      {/* انعكاس زجاجي خفيف على الشاشات الكبيرة */}
       {allow3DTilt && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
           style={{
             opacity: tilt.active ? 1 : 0,
-            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 60%)`,
+            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 62%)`,
           }}
         />
       )}
 
-      {/* مساحة الصورة النظيفة بالكامل دون أي أزرار تغطي الحذاء */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/50 bg-[#E8EAEE]/70">
+      {/* مساحة الصورة نظيفة تماماً بدون أي أزرار تغطي الحذاء */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/55 bg-[#E8EAEE]/70">
         <button
           type="button"
           onClick={() => onSelect(product)}
@@ -112,7 +129,7 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
           <ShoeImage
             src={displaySrc}
             alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out lg:group-hover:scale-[1.035]"
           />
         </button>
 
@@ -123,7 +140,7 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
                 ? 'bg-[#111113]/90 text-white'
                 : discountPercent
                   ? 'bg-[#D9381E]/95 text-white'
-                  : 'border border-white/70 bg-white/85 text-[#111113]'
+                  : 'border border-white/75 bg-white/88 text-[#111113]'
             }`}
           >
             {statusTag}
@@ -131,7 +148,7 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
         )}
       </div>
 
-      {/* قسم المعلومات والأسعار وأزرار الطلب أسفل البطاقة */}
+      {/* قسم المعلومات واختيار المقاس وأزرار الطلب أسفل البطاقة */}
       <div className="relative z-10 flex flex-1 flex-col justify-between p-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-[#3F3F46]">
@@ -154,15 +171,53 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
             </button>
           </h3>
 
-          <p className="mt-1.5 text-xs text-[#3F3F46] tabular-nums">
-            {outOfStock
-              ? 'المقاسات غير متوفرة حالياً'
-              : `المقاسات: ${product.sizes.join(' · ')}`}
-          </p>
+          {/* اختيار مباشر وواضح للمقاس على البطاقة (36–44) */}
+          <div className="mt-3">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#52525B]">
+              <span>اختر المقاس:</span>
+              {activeSize && (
+                <span dir="ltr" className="inline-block font-latin font-bold text-[#111113] tabular-nums">
+                  EU {activeSize}
+                </span>
+              )}
+            </div>
+
+            {outOfStock ? (
+              <p className="mt-1.5 text-xs font-semibold text-[#D9381E]">
+                المقاسات غير متوفرة حالياً
+              </p>
+            ) : (
+              <div
+                className="mt-1.5 flex flex-wrap gap-1 sm:gap-1.5"
+                role="group"
+                aria-label={`مقاسات ${product.name}`}
+              >
+                {validSizes.map((size) => {
+                  const isSelected = activeSize === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      aria-pressed={isSelected}
+                      aria-label={`مقاس ${size}`}
+                      className={`inline-flex h-8 min-w-[30px] items-center justify-center rounded-md border px-1.5 font-latin text-[11px] font-bold tabular-nums transition-colors sm:min-w-[33px] sm:px-2 sm:text-xs ${
+                        isSelected
+                          ? 'border-[#111113] bg-[#111113] text-white'
+                          : 'border-[#111113]/15 bg-white/80 text-[#111113] hover:border-[#111113] hover:bg-white'
+                      }`}
+                    >
+                      <span dir="ltr">{size}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="mt-4 border-t border-[#111113]/10 pt-3">
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2.5">
             <span
               dir="ltr"
               className="inline-block font-latin text-base font-bold tabular-nums text-[#111113]"
@@ -179,27 +234,40 @@ export function ProductCard({ product, onSelect, onQuickAdd }: ProductCardProps)
             )}
           </div>
 
-          {/* أزرار واضحة أسفل البطاقة دون تداخل مع الصورة */}
-          <div className="mt-3 flex items-center gap-2">
-            <button
-              type="button"
-              disabled={outOfStock}
-              onClick={() => onQuickAdd(product)}
-              aria-label={`إضافة إلى السلة ${product.name}`}
-              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#111113] px-3 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#D9381E] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{outOfStock ? 'غير متوفر' : 'إضافة إلى السلة'}</span>
-            </button>
+          {/* أزرار واضحة وثابتة أسفل البطاقة دون تداخل مع الصورة */}
+          <div className="mt-3 space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={outOfStock || !activeSize}
+                onClick={() => activeSize && onQuickOrder(product, activeSize)}
+                aria-label={`طلب سريع ${product.name}`}
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#D9381E] px-2.5 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#B82D16] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>طلب سريع</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={outOfStock || !activeSize}
+                onClick={() => activeSize && onQuickAdd(product, activeSize)}
+                aria-label={`إضافة إلى السلة ${product.name}`}
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#111113] px-2.5 py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>إضافة إلى السلة</span>
+              </button>
+            </div>
 
             <button
               type="button"
               onClick={() => onSelect(product)}
               aria-label={`تفاصيل ${product.name}`}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#111113]/15 bg-white/80 px-3 py-2 text-xs font-bold text-[#111113] whitespace-nowrap transition-colors hover:border-[#111113] hover:bg-white"
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#111113]/15 bg-white/85 px-3 py-1.5 text-xs font-bold text-[#111113] whitespace-nowrap transition-colors hover:border-[#111113] hover:bg-white"
             >
               <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>التفاصيل</span>
+              <span>التفاصيل والألوان والصور</span>
             </button>
           </div>
         </div>

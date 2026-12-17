@@ -11,7 +11,8 @@ interface CatalogSectionProps {
   onFiltersChange: (next: CatalogFilters) => void;
   onResetFilters: () => void;
   onSelectProduct: (product: Product) => void;
-  onQuickAdd: (product: Product) => void;
+  onQuickAdd: (product: Product, size: number) => void;
+  onQuickOrder: (product: Product, size: number) => void;
   onRefreshProducts: () => void;
 }
 
@@ -25,6 +26,7 @@ export function CatalogSection({
   onResetFilters,
   onSelectProduct,
   onQuickAdd,
+  onQuickOrder,
   onRefreshProducts,
 }: CatalogSectionProps) {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
@@ -369,6 +371,7 @@ export function CatalogSection({
                 product={product}
                 onSelect={onSelectProduct}
                 onQuickAdd={onQuickAdd}
+                onQuickOrder={onQuickOrder}
               />
             ))}
           </div>

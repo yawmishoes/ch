@@ -135,8 +135,8 @@ export function Footer({ categories, onSelectCategory }: FooterProps) {
                 <MessageCircle className="h-4 w-4 shrink-0 text-[#D9381E]" aria-hidden="true" />
                 <span>
                   خدمة الزبائن:{' '}
-                  <span dir="ltr" className="inline-block font-latin tabular-nums">
-                    09:00 – 20:00
+                  <span dir="ltr" className="inline-block font-latin tabular-nums text-white/90">
+                    09:00 - 20:00
                   </span>
                 </span>
               </li>
@@ -145,7 +145,10 @@ export function Footer({ categories, onSelectCategory }: FooterProps) {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#A1A1AA] sm:flex-row">
-          <p>© {new Date().getFullYear()} Yawmi Shoes (يومي شوز). جميع الحقوق محفوظة.</p>
+          <p>
+            © <span dir="ltr" className="inline-block font-latin tabular-nums">{new Date().getFullYear()}</span>{' '}
+            Yawmi Shoes (يومي شوز). جميع الحقوق محفوظة.
+          </p>
           <p>الدفع عند الاستلام · جميع الأسعار بالدينار الجزائري (DA)</p>
         </div>
       </div>

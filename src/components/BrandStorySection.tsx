@@ -23,29 +23,42 @@ export function BrandStorySection() {
               <p className="mt-4 text-sm leading-relaxed text-[#3F3F46] sm:text-base">
                 في <span className="font-latin font-bold text-[#111113]">Yawmi Shoes</span> نختار
                 الموديلات بناءً على راحة القالب وجودة التصنيع، مع عرض واضح للسعر والمقاسات
-                المتاحة من 36 إلى 44 وتفاصيل الملاءمة حتى تختار حذاءك بثقة تامة.
+                المتاحة (
+                <span dir="ltr" className="inline-block font-latin font-semibold tabular-nums text-[#111113]">
+                  36 - 44
+                </span>
+                ) وتفاصيل الملاءمة حتى تختار حذاءك بثقة تامة.
               </p>
             </div>
 
-            <div id="delivery" className="mt-8 grid gap-5 border-t border-[#111113]/10 pt-6 sm:grid-cols-3">
-              <div>
-                <p className="font-latin text-xs font-bold text-[#D9381E]">01</p>
-                <h3 className="mt-1 text-sm font-bold text-[#111113]">تأكيد سريع بالهاتف</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+            <div
+              id="delivery"
+              className="mt-10 grid gap-7 border-t border-[#111113]/10 pt-8 sm:grid-cols-3 sm:gap-8 lg:gap-10"
+            >
+              <div className="space-y-2 rounded-xl border border-white/60 bg-white/45 p-4">
+                <p dir="ltr" className="inline-block font-latin text-xs font-bold text-[#D9381E]">
+                  01
+                </p>
+                <h3 className="text-sm font-bold text-[#111113]">تأكيد سريع بالهاتف</h3>
+                <p className="text-[13px] leading-relaxed text-[#52525B]">
                   نتحقق معك من المقاس والعنوان قبل شحن الطلب لتفادي أي خطأ.
                 </p>
               </div>
-              <div>
-                <p className="font-latin text-xs font-bold text-[#D9381E]">02</p>
-                <h3 className="mt-1 text-sm font-bold text-[#111113]">منزل أو Stop Desk</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+              <div className="space-y-2 rounded-xl border border-white/60 bg-white/45 p-4">
+                <p dir="ltr" className="inline-block font-latin text-xs font-bold text-[#D9381E]">
+                  02
+                </p>
+                <h3 className="text-sm font-bold text-[#111113]">منزل أو Stop Desk</h3>
+                <p className="text-[13px] leading-relaxed text-[#52525B]">
                   اختر التوصيل المباشر لعنوانك أو الاستلام من أقرب مكتب بأسعار واضحة.
                 </p>
               </div>
-              <div>
-                <p className="font-latin text-xs font-bold text-[#D9381E]">03</p>
-                <h3 className="mt-1 text-sm font-bold text-[#111113]">دفع آمن عند الاستلام</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+              <div className="space-y-2 rounded-xl border border-white/60 bg-white/45 p-4">
+                <p dir="ltr" className="inline-block font-latin text-xs font-bold text-[#D9381E]">
+                  03
+                </p>
+                <h3 className="text-sm font-bold text-[#111113]">دفع آمن عند الاستلام</h3>
+                <p className="text-[13px] leading-relaxed text-[#52525B]">
                   تعاين الحذاء وتدفع نقداً بالدينار الجزائري عند استلامه يداً بيد.
                 </p>
               </div>

@@ -11,6 +11,17 @@ export function formatDinarCompact(amount: number): string {
   return `${safe.toLocaleString('en-US')} DA`;
 }
 
+export function formatOrderDate(isoDate: string): string {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  const year = parsed.getFullYear();
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  const hours = String(parsed.getHours()).padStart(2, '0');
+  const minutes = String(parsed.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}`;
+}
+
 function parseNumber(val: unknown): number | undefined {
   if (typeof val === 'number' && Number.isFinite(val)) return val;
   if (typeof val === 'string') {
@@ -34,18 +45,19 @@ function parseActive(val: unknown): boolean {
 }
 
 function parseSizes(val: string | number[] | undefined): number[] {
-  if (Array.isArray(val)) {
-    return val
-      .map((item) => Number(item))
-      .filter((num) => Number.isFinite(num) && num >= 30 && num <= 52);
+  const rawNums = Array.isArray(val)
+    ? val.map((item) => Number(item))
+    : typeof val === 'string' && val.trim()
+      ? val.split(/[,،|/\s]+/).map((token) => Number(token.trim()))
+      : [];
+
+  const validSet = new Set<number>();
+  for (const num of rawNums) {
+    if (Number.isInteger(num) && num >= 36 && num <= 44) {
+      validSet.add(num);
+    }
   }
-  if (typeof val === 'string' && val.trim()) {
-    return val
-      .split(/[,،|/\s]+/)
-      .map((token) => Number(token.trim()))
-      .filter((num) => Number.isFinite(num) && num >= 30 && num <= 52);
-  }
-  return [];
+  return Array.from(validSet).sort((a, b) => a - b);
 }
 
 function parseColors(val: string | string[] | undefined): string[] {

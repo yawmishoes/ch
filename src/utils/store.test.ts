@@ -4,6 +4,7 @@ import { normalizeDriveImageUrl, parseImageList } from './driveUrl';
 import {
   extractCatalogFacets,
   filterAndSortProducts,
+  formatOrderDate,
   getDiscountPercent,
   normalizeSheetProducts,
 } from './catalog';
@@ -41,7 +42,7 @@ test('parseImageList deduplicates and normalizes comma-separated Drive links', (
   ]);
 });
 
-test('normalizeSheetProducts parses columns, filters inactive rows, and handles Drive URLs', () => {
+test('normalizeSheetProducts parses columns, enforces 36-44 sizes, filters inactive rows, and handles Drive URLs', () => {
   const rows = [
     {
       id: 'p1',
@@ -49,7 +50,7 @@ test('normalizeSheetProducts parses columns, filters inactive rows, and handles 
       price: '8500',
       old_price: '9800',
       category: 'سنيكرز يومي',
-      sizes: '40, 41, 42, 43',
+      sizes: '34, 43, 40, 41, 40, 42, 46',
       colors: 'أبيض, رمادي',
       image: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing',
       images: 'https://drive.google.com/open?id=2XyZAbCdEfGhIjKlMnOpQrStUv',
@@ -76,6 +77,7 @@ test('normalizeSheetProducts parses columns, filters inactive rows, and handles 
     'https://drive.google.com/uc?export=view&id=1AbCdEfGhIjKlMnOpQrStUvWxYz',
   );
   assert.equal(products[0].images.length, 2);
+  assert.match(formatOrderDate('2026-12-17T09:05:00.000Z'), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
 });
 
 test('filterAndSortProducts filters by search, category, size, color, price and sorts', () => {
